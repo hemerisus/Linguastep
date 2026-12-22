@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinguaStep — A1–B1 Pastel İngilizce Çalışma, Kelime & 40 Soruluk Sınav Stüdyosu</title>
+  <title>LinguaStep Studio — A1–B1 İngilizce Çalışma, Kelime & Sınav Stüdyosu</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -11,136 +11,661 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* =========================================================================
+       Apple HIG + Liquid Glass Semantic Design Tokens (Light & Dark Adaptive)
+       ========================================================================= */
+    :root {
+      color-scheme: light dark;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Apple Semantic Surfaces (Light) */
+      --bg: #ffffff;
+      --bg-grouped: #f2f2f7;
+      --bg-2: #f2f2f7;
+      --bg-cell: #ffffff;
+      --bg-elevated: #f2f2f7;
+      --bg-subtle: #f7f7fa;
+
+      /* Apple Semantic Labels (Light - WCAG >= 4.5:1 verified) */
+      --label: #000000;
+      --label-2: rgba(60, 60, 67, 0.73);
+      --label-3: rgba(60, 60, 67, 0.30);
+      --label-4: rgba(60, 60, 67, 0.18);
+      --placeholder: rgba(60, 60, 67, 0.76);
+      --separator: rgba(60, 60, 67, 0.22);
+      --separator-strong: rgba(60, 60, 67, 0.29);
+
+      /* Apple Semantic Accent & Status (Light) */
+      --accent: #007aff;
+      --accent-fill: #0071ec;
+      --accent-fill-hover: #0062ce;
+      --accent-text: #0062ce;
+      --red: #ff3b30;
+      --red-fill: #de332a;
+      --orange: #ff9500;
+      --green: #34c759;
+      --green-text: #007a33;
+      --green-bg: rgba(52, 199, 89, 0.14);
+      --amber-text: #92400e;
+      --amber-bg: rgba(255, 149, 0, 0.14);
+      --gray: #8e8e93;
+
+      /* Controls & Segmented Track */
+      --fill: rgba(120, 120, 128, 0.20);
+      --fill-2: rgba(120, 120, 128, 0.12);
+      --fill-hover: rgba(120, 120, 128, 0.18);
+      --segment-track: rgba(118, 118, 128, 0.12);
+      --segment-selected: #ffffff;
+      --segment-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+
+      /* Liquid Glass Material (Functional / Navigation Layer ONLY) */
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px -12px rgba(0, 0, 0, 0.08);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px -8px rgba(0, 0, 0, 0.06);
+
+      /* Hero & Grammar Highlight */
+      --hero-bg: linear-gradient(135deg, #0066dc 0%, #004fb3 55%, #1d3a8a 100%);
+      --code-bg: #1c1c1e;
+      --code-text: #e5f0ff;
+      --hl-bg: #fef08a;
+      --hl-text: #78350f;
+      --hl-border: #d97706;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --bg-grouped: #000000;
+        --bg-2: #2c2c2e;
+        --bg-cell: #1c1c1e;
+        --bg-elevated: #1c1c1e;
+        --bg-subtle: #242426;
+
+        --label: #ffffff;
+        --label-2: rgba(235, 235, 245, 0.68);
+        --label-3: rgba(235, 235, 245, 0.32);
+        --label-4: rgba(235, 235, 245, 0.16);
+        --placeholder: rgba(235, 235, 245, 0.64);
+        --separator: rgba(84, 84, 88, 0.55);
+        --separator-strong: rgba(84, 84, 88, 0.72);
+
+        --accent: #0a84ff;
+        --accent-fill: #0974df;
+        --accent-fill-hover: #218bff;
+        --accent-text: #4da6ff;
+        --red: #ff453a;
+        --red-fill: #d83b31;
+        --orange: #ff9f0a;
+        --green: #30d158;
+        --green-text: #4ad968;
+        --green-bg: rgba(48, 209, 88, 0.16);
+        --amber-text: #ffd479;
+        --amber-bg: rgba(255, 159, 10, 0.18);
+
+        --fill: rgba(120, 120, 128, 0.36);
+        --fill-2: rgba(120, 120, 128, 0.24);
+        --fill-hover: rgba(120, 120, 128, 0.34);
+        --segment-track: rgba(118, 118, 128, 0.24);
+        --segment-selected: #3a3a3c;
+        --segment-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+
+        --glass-bg: rgba(28, 28, 30, 0.68);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-highlight: rgba(255, 255, 255, 0.14);
+        --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -14px rgba(0, 0, 0, 0.6);
+        --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+
+        --hero-bg: linear-gradient(135deg, #0a4fa3 0%, #093a7d 55%, #162654 100%);
+        --code-bg: #111113;
+        --code-text: #d6e8ff;
+        --hl-bg: rgba(255, 214, 10, 0.22);
+        --hl-text: #fde68a;
+        --hl-border: #fbbf24;
+      }
+    }
+
+    /* Increased Contrast Support */
+    @media (prefers-contrast: more) {
+      :root {
+        --label-2: rgba(60, 60, 67, 0.85);
+        --label-3: rgba(60, 60, 67, 0.70);
+        --separator: rgba(60, 60, 67, 0.65);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --label-2: rgba(235, 235, 245, 0.85);
+          --label-3: rgba(235, 235, 245, 0.70);
+          --separator: rgba(235, 235, 245, 0.50);
+        }
+      }
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #dbeafe 100%);
-      color: #0f172a;
+      font-family: var(--font-sans);
+      background: var(--bg-grouped);
+      color: var(--label);
       min-height: 100vh;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(10px);
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Focus Ring (Apple HIG keyboard accessibility) */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 10px;
     }
+
+    /* =========================================================================
+       Layer 1: Functional / Navigation Layer (Liquid Glass)
+       ========================================================================= */
+    .apple-toolbar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--separator);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+    }
+
+    .apple-sidebar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--separator);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+      border-radius: 22px;
+    }
+
+    .apple-segmented {
+      background: var(--segment-track);
+      padding: 4px;
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .apple-seg-btn {
+      flex: 1 1 140px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--label-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.22s cubic-bezier(0.32, 0.72, 0, 1), color 0.22s ease, box-shadow 0.22s ease, transform 0.15s ease;
+    }
+    .apple-seg-btn:hover {
+      color: var(--label);
+    }
+    .apple-seg-btn.is-active {
+      background: var(--segment-selected);
+      color: var(--label);
+      box-shadow: var(--segment-shadow);
+    }
+    .apple-seg-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Toolbar Monochrome / Tinted Pills */
+    .apple-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--fill-2);
+      color: var(--label);
+      border: 0.5px solid transparent;
+      transition: background-color 0.18s ease, transform 0.15s ease, color 0.18s ease;
+    }
+    .apple-pill:hover {
+      background: var(--fill-hover);
+    }
+    .apple-pill:active {
+      transform: scale(0.97);
+    }
+    .apple-pill-active {
+      background: var(--accent-fill) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(0, 113, 236, 0.28);
+    }
+    .apple-pill-muted {
+      color: var(--label-2);
+      opacity: 0.72;
+    }
+    .apple-xp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Level Rail inside Glass Toolbar */
+    .apple-level-rail {
+      background: var(--segment-track);
+      padding: 3px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .apple-level-pill {
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--label-2);
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .apple-level-pill:hover {
+      color: var(--label);
+      background: var(--fill-2);
+    }
+    .apple-level-pill.is-active {
+      background: var(--accent-fill);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 113, 236, 0.28);
+    }
+    .apple-level-pill.is-locked {
+      color: var(--label-2);
+      opacity: 0.55;
+    }
+
+    /* =========================================================================
+       Layer 2: Content Layer (Opaque Semantic Surfaces — NEVER Glass)
+       ========================================================================= */
+    .glass-card, .apple-card {
+      background: var(--bg-cell);
+      border: 0.5px solid var(--separator);
+      border-radius: 22px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .apple-hero {
+      background: var(--hero-bg);
+      border-radius: 24px;
+      color: #ffffff;
+      box-shadow: 0 12px 32px -12px rgba(0, 79, 179, 0.42);
+    }
+
+    /* Sidebar Unit Rows */
+    .apple-unit-row {
+      width: 100%;
+      text-align: left;
+      min-height: 48px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--label);
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+    .apple-unit-row:hover:not(.is-locked):not(.is-active) {
+      background: var(--fill-2);
+    }
+    .apple-unit-row.is-active {
+      background: var(--accent-fill);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(0, 113, 236, 0.45);
+    }
+    .apple-unit-row.is-locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    /* Apple Buttons */
+    .apple-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--accent-fill);
+      color: #ffffff;
+      transition: background-color 0.18s ease, transform 0.15s ease, opacity 0.15s ease;
+    }
+    .apple-btn-primary:hover { background: var(--accent-fill-hover); }
+    .apple-btn-primary:active { transform: scale(0.97); opacity: 0.88; }
+
+    .apple-btn-tinted {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--fill-2);
+      color: var(--accent-text);
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+    .apple-btn-tinted:hover { background: var(--fill-hover); }
+    .apple-btn-tinted:active { transform: scale(0.97); }
+
+    /* Toast (Floating Glass Pill) */
+    .apple-toast {
+      background: rgba(28, 28, 30, 0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Sheet Modal */
+    .apple-sheet {
+      background: var(--bg-cell);
+      border: 0.5px solid var(--separator);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.35);
+      color: var(--label);
+    }
+
+    /* Mobile Touch Target Floor (44x44px) */
+    @media (max-width: 768px), (pointer: coarse) {
+      .apple-pill, .apple-level-pill, .apple-seg-btn, .speak-btn, .master-btn, .irr-speak {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+
+    /* Reduced Transparency Fallback */
+    @media (prefers-reduced-transparency: reduce) {
+      .apple-toolbar, .apple-sidebar, .apple-toast {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--bg-elevated) !important;
+      }
+      .apple-toast {
+        background: #1c1c1e !important;
+      }
+    }
+
+    /* =========================================================================
+       Dark Mode Compatibility Layer for Dynamic Tailwind Markup (Exam/Cards)
+       ========================================================================= */
+    @media (prefers-color-scheme: dark) {
+      .text-slate-900, .text-slate-800 { color: var(--label) !important; }
+      .text-slate-700, .text-slate-600 { color: rgba(235, 235, 245, 0.84) !important; }
+      .text-slate-500, .text-slate-400 { color: var(--label-2) !important; }
+      .text-sky-900, .text-sky-800, .text-blue-800, .text-blue-700 { color: var(--accent-text) !important; }
+      .text-indigo-700, .text-indigo-800 { color: #a5b4fc !important; }
+      .text-emerald-800, .text-emerald-700, .text-emerald-600 { color: var(--green-text) !important; }
+      .text-amber-900, .text-amber-800 { color: var(--amber-text) !important; }
+      .text-rose-800, .text-rose-700, .text-rose-600 { color: #ff6961 !important; }
+
+      .bg-white, .bg-white\/80, .bg-white\/90, .bg-slate-50, .bg-slate-50\/95 {
+        background-color: var(--bg-2) !important;
+      }
+      .bg-sky-50, .bg-sky-50\/80, .bg-sky-50\/70, .bg-sky-50\/60, .bg-sky-50\/50, .bg-sky-100, .bg-sky-100\/80, .bg-blue-50, .bg-blue-100 {
+        background-color: rgba(10, 132, 255, 0.14) !important;
+      }
+      .bg-indigo-50, .bg-indigo-50\/90, .bg-indigo-100 {
+        background-color: rgba(109, 124, 255, 0.16) !important;
+      }
+      .bg-amber-50, .bg-amber-100 {
+        background-color: rgba(255, 159, 10, 0.16) !important;
+      }
+      .bg-emerald-50, .bg-emerald-50\/90, .bg-emerald-50\/70, .bg-emerald-100 {
+        background-color: rgba(48, 209, 88, 0.16) !important;
+      }
+      .bg-rose-50, .bg-rose-50\/70, .bg-rose-100 {
+        background-color: rgba(255, 69, 58, 0.18) !important;
+      }
+      .bg-slate-100, .bg-slate-200\/80 {
+        background-color: var(--fill-2) !important;
+      }
+      .border-sky-100, .border-sky-200, .border-sky-200\/80, .border-sky-200\/90, .border-sky-200\/70,
+      .border-slate-100, .border-slate-200, .border-slate-300, .border-indigo-200, .border-indigo-200\/90 {
+        border-color: var(--separator) !important;
+      }
+      .border-amber-200, .border-amber-300\/80 {
+        border-color: rgba(255, 159, 10, 0.35) !important;
+      }
+      .border-emerald-300 {
+        border-color: rgba(48, 209, 88, 0.45) !important;
+      }
+      .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: var(--separator) !important;
+      }
+      input, textarea, select {
+        background-color: var(--bg-2) !important;
+        color: var(--label) !important;
+        border-color: var(--separator) !important;
+      }
+      input::placeholder, textarea::placeholder {
+        color: var(--placeholder) !important;
+      }
+      .bg-gradient-to-r.from-sky-50, .bg-gradient-to-br.from-slate-50\/95 {
+        background-image: none !important;
+        background-color: var(--bg-subtle) !important;
+      }
+      .animate-box-wrong {
+        background: linear-gradient(180deg, rgba(255, 69, 58, 0.22), rgba(28, 28, 30, 0.96)) !important;
+        border-color: #ff453a !important;
+      }
+      .animate-word-success-card {
+        background: linear-gradient(160deg, rgba(48, 209, 88, 0.24) 0%, rgba(28, 28, 30, 0.96) 100%) !important;
+        border-color: #30d158 !important;
+      }
+    }
+
+    /* =========================================================================
+       Interactive Components, Flip Cards, Dialogue Drawer & Typing Animations
+       ========================================================================= */
     .card-flip { perspective: 1000px; }
-    .card-flip-inner { transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); transform-style: preserve-3d; position: relative; }
+    .card-flip-inner { transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); transform-style: preserve-3d; position: relative; }
     .card-flip.flipped .card-flip-inner { transform: rotateY(180deg); }
     .card-front, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .card-back { transform: rotateY(180deg); position: absolute; inset: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes popIn { 0% { opacity: 0; transform: scale(0.95) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.97) translateY(6px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    .animate-pop { animation: popIn 0.25s ease-out forwards; }
-    .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+    .animate-float { animation: floatSlow 3.8s ease-in-out infinite; }
     .animate-shake { animation: shake 0.28s ease-in-out; }
-    .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.15); }
+    .hover-lift { transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.22s ease; }
+    .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.12); }
+
     /* Animated Grammar Dialogue Drawer & Highlight */
     .dialogue-drawer {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transition: grid-template-rows 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s ease;
     }
     .dialogue-drawer.open {
       grid-template-rows: 1fr;
       opacity: 1;
     }
-    .dialogue-drawer-inner {
-      overflow: hidden;
-    }
-    .dialogue-chevron {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .dialogue-toggle-btn[aria-expanded="true"] .dialogue-chevron {
-      transform: rotate(180deg);
-    }
+    .dialogue-drawer-inner { overflow: hidden; }
+    .dialogue-chevron { transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+    .dialogue-toggle-btn[aria-expanded="true"] .dialogue-chevron { transform: rotate(180deg); }
+
     @keyframes dialogueBubbleIn {
-      0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .dialogue-drawer.open .dialogue-bubble {
-      animation: dialogueBubbleIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: dialogueBubbleIn 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
     }
+
     .grammar-hl {
-      background: linear-gradient(120deg, #fef08a 0%, #fde68a 100%);
-      color: #92400e;
+      background: var(--hl-bg);
+      color: var(--hl-text);
       font-weight: 700;
       padding: 0.08rem 0.38rem;
       border-radius: 0.42rem;
-      border-bottom: 2px solid #f59e0b;
-      box-shadow: 0 1px 2px rgba(245, 158, 11, 0.18);
+      border-bottom: 2px solid var(--hl-border);
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
     }
+
     @keyframes speakingGlow {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 8px 20px -4px rgba(59, 130, 246, 0.18); }
-      50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32), 0 10px 24px -4px rgba(245, 158, 11, 0.25); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.6), 0 8px 20px -4px rgba(0, 122, 255, 0.16); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 149, 0, 0.32), 0 10px 24px -4px rgba(255, 149, 0, 0.24); }
     }
     .speaking-bubble {
-      border-color: #f59e0b !important;
+      border-color: var(--orange) !important;
       animation: speakingGlow 1.15s ease-in-out infinite !important;
       transform: translateY(-1px);
+    }
+
+    /* Vocab Typing: Wrong-letter alert & Green Bouncing Success */
+    @keyframes letterWrongShake {
+      0%, 100% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-6px) scale(1.08); }
+      45% { transform: translateX(6px) scale(1.08); }
+      70% { transform: translateX(-4px) scale(1.04); }
+      88% { transform: translateX(3px) scale(1.02); }
+    }
+    .animate-letter-wrong {
+      animation: letterWrongShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes boxWrongFlash {
+      0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.55); }
+      45% { box-shadow: 0 0 0 6px rgba(255, 59, 48, 0.22); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+    }
+    .animate-box-wrong {
+      animation: shake 0.32s ease-in-out, boxWrongFlash 0.48s ease-out;
+      border-color: var(--red) !important;
+      background: linear-gradient(180deg, rgba(255, 241, 242, 0.96), rgba(255, 255, 255, 0.94)) !important;
+    }
+    @keyframes wordBounceCard {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.03) translateY(-6px); }
+      55% { transform: scale(0.99) translateY(0); }
+      78% { transform: scale(1.015) translateY(-3px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .animate-word-success-card {
+      animation: wordBounceCard 0.62s cubic-bezier(0.32, 0.72, 0, 1) both;
+      border-color: var(--green) !important;
+      background: linear-gradient(160deg, rgba(236, 253, 245, 0.98) 0%, rgba(209, 250, 229, 0.94) 100%) !important;
+      box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.28), 0 18px 34px -10px rgba(52, 199, 89, 0.32) !important;
+    }
+    @keyframes letterBouncePop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-11px) scale(1.14); }
+      65% { transform: translateY(2px) scale(0.96); }
+      85% { transform: translateY(-4px) scale(1.04); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .animate-letter-bounce {
+      animation: letterBouncePop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .animate-float, .hover-lift:hover {
+        transform: none !important;
+      }
     }
   </style>
 </head>
 <body class="flex flex-col">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-sky-200/80 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Top Navigation Bar (Liquid Glass Functional Layer) -->
+  <header class="apple-toolbar sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-sm animate-float">
-          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        <div class="w-10 h-10 rounded-[12px] text-white flex items-center justify-center shadow-sm" style="background: linear-gradient(145deg, #0a84ff, #0058c7);">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">LinguaStep Studio</h1>
-          <p id="header-curriculum-sub" class="text-xs text-sky-700 font-medium">Pastel Mavi A2 Müfredatı • 12 Ünite • 300 Kelime</p>
+          <h1 class="text-base sm:text-[17px] font-bold tracking-[-0.015em] leading-tight" style="color: var(--label);">LinguaStep Studio</h1>
+          <p id="header-curriculum-sub" class="text-xs font-medium" style="color: var(--label-2);">A2 Müfredatı • 12 Ünite • 300 Kelime</p>
         </div>
       </div>
 
-      <!-- Level Pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="level-bar">
-        <button data-level="A1" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">A1</button>
-        <button data-level="A1+" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">A1+</button>
-        <button data-level="A2" class="level-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm">A2 (Aktif)</button>
-        <button data-level="A2+" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">A2+</button>
-        <button data-level="B1" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">B1</button>
-        <button data-level="B1+" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">B1+</button>
-        <button data-level="B2+" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">B2+</button>
-        <button data-level="C1-C2" class="level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/70 text-sky-700 hover:bg-sky-200 transition">C1–C2</button>
+      <!-- Level Segmented Rail -->
+      <div class="apple-level-rail overflow-x-auto no-scrollbar max-w-full" id="level-bar" role="tablist" aria-label="Seviye seçimi">
+        <button data-level="A1" class="level-btn apple-level-pill">A1</button>
+        <button data-level="A1+" class="level-btn apple-level-pill">A1+</button>
+        <button data-level="A2" class="level-btn apple-level-pill is-active">A2</button>
+        <button data-level="A2+" class="level-btn apple-level-pill">A2+</button>
+        <button data-level="B1" class="level-btn apple-level-pill">B1</button>
+        <button data-level="B1+" class="level-btn apple-level-pill is-locked">B1+</button>
+        <button data-level="B2+" class="level-btn apple-level-pill is-locked">B2+</button>
+        <button data-level="C1-C2" class="level-btn apple-level-pill is-locked">C1–C2</button>
       </div>
 
-      <!-- Right Controls -->
-      <div class="flex items-center flex-wrap gap-2">
-        <button id="btn-sound-toggle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" title="Tatlı Arayüz Sesleri">
+      <!-- Right Controls (Monochrome-first Glass Toolbar) -->
+      <div class="flex items-center flex-wrap gap-1.5">
+        <button id="btn-sound-toggle" class="apple-pill" title="Arayüz Sesleri" aria-label="Arayüz seslerini aç veya kapat">
           <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
           <span id="sound-toggle-label">Ses: Açık</span>
         </button>
-        <button id="btn-speech-mode" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition" title="İngilizce Seslendirme Hızı ve Netliği">
+        <button id="btn-speech-mode" class="apple-pill" title="İngilizce Seslendirme Hızı ve Netliği" aria-label="İngilizce konuşma hızını değiştir">
           <i data-lucide="audio-lines" class="w-3.5 h-3.5"></i>
           <span id="speech-mode-label">Konuşma: Akıcı</span>
         </button>
-        <button id="btn-teacher-mode" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition">
+        <button id="btn-teacher-mode" class="apple-pill" aria-label="Öğretmen modunu aç veya kapat">
           <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
-          <span id="teacher-mode-label">Öğretmen Modu: Kapalı</span>
+          <span id="teacher-mode-label">Öğretmen: Kapalı</span>
         </button>
-        <button id="btn-irregular" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200 transition">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
+        <button id="btn-irregular" class="apple-pill" aria-label="Düzensiz fiiller tablosunu aç">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span>Düzensiz Fiiller</span>
         </button>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <div class="apple-xp-badge" aria-live="polite">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span id="xp-display">0 XP</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Toast Banner -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 animate-pop">
-    <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+  <!-- Toast Banner (Floating Glass) -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 apple-toast px-4 py-3 text-sm font-medium flex items-center gap-2.5 animate-pop" role="status" aria-live="polite">
+    <i data-lucide="info" class="w-4 h-4 shrink-0" style="color: #4da6ff;"></i>
     <span id="toast-msg"></span>
   </div>
 
@@ -148,44 +673,40 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
     <!-- Normal Study View -->
     <div id="study-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
-      <!-- Sidebar: 12 A2 Units -->
+
+      <!-- Sidebar (Liquid Glass Navigation Layer) -->
       <aside class="lg:col-span-3">
-        <div class="glass-card rounded-2xl border border-sky-200/80 p-4 shadow-sm sticky top-20">
-          <div class="flex items-center justify-between mb-1">
-            <h2 id="sidebar-level-title" class="text-sm font-bold text-slate-800 uppercase tracking-wider">A2 Üniteleri (1–12)</h2>
-            <span id="overall-progress-badge" class="text-xs font-semibold text-blue-600 bg-sky-100 px-2 py-0.5 rounded-full">0/12</span>
+        <div class="apple-sidebar p-4 sticky top-20">
+          <div class="flex items-center justify-between mb-1 px-1">
+            <h2 id="sidebar-level-title" class="text-[13px] font-semibold uppercase tracking-[0.03em]" style="color: var(--label-2);">A2 Üniteleri (1–12)</h2>
+            <span id="overall-progress-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums" style="background: var(--fill-2); color: var(--accent-text);">0/12</span>
           </div>
-          <p class="text-[11px] text-slate-500 mb-3">Sonraki ünite için 40 soruluk sınavdan 90+ puan gerekir.</p>
-          <div id="unit-list" class="space-y-1.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+          <p class="text-xs px-1 mb-3" style="color: var(--label-2);">Sonraki ünite için 40 soruluk sınavdan 90+ gerekir.</p>
+          <div id="unit-list" class="space-y-1 max-h-[65vh] overflow-y-auto pr-0.5"></div>
         </div>
       </aside>
 
-      <!-- Main Unit Workspace -->
+      <!-- Main Unit Workspace (Content Layer) -->
       <section class="lg:col-span-9 space-y-5">
-        <!-- Unit Hero Header with Pastel Blue Gradient & Custom SVG Illustration -->
-        <div class="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-md relative overflow-hidden">
-          <svg class="absolute right-0 top-0 h-full w-48 opacity-15 pointer-events-none" viewBox="0 0 200 200" fill="none">
-            <circle cx="150" cy="40" r="60" fill="white" />
-            <circle cx="110" cy="160" r="45" fill="#bae6fd" />
-            <rect x="30" y="20" width="35" height="35" rx="10" transform="rotate(15 30 20)" fill="white" />
-          </svg>
-          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-sm mb-2">
+        <!-- Editorial Unit Hero Banner -->
+        <div class="apple-hero p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full opacity-15 pointer-events-none" style="background: radial-gradient(circle, #ffffff 0%, transparent 70%);"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2.5" style="background: rgba(255, 255, 255, 0.16); border: 0.5px solid rgba(255, 255, 255, 0.25);">
                 <span id="unit-badge">UNIT 1</span>
-                <span>•</span>
+                <span aria-hidden="true">•</span>
                 <span id="unit-stats-pill">3 Gramer • 25 Kelime • 40 Soruluk Sınav</span>
               </div>
-              <h2 id="unit-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
-              <p id="unit-subtitle" class="text-sky-100 text-sm mt-1"></p>
+              <h2 id="unit-title" class="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] leading-tight"></h2>
+              <p id="unit-subtitle" class="text-sm sm:text-[15px] mt-1.5" style="color: rgba(255, 255, 255, 0.86);"></p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="quick-homework-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs sm:text-sm shadow-sm hover:bg-sky-50 transition hover-lift">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button id="quick-homework-btn" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[14px] text-xs sm:text-sm font-semibold text-white transition hover:opacity-95 active:scale-[0.97]" style="background: rgba(255, 255, 255, 0.16); border: 0.5px solid rgba(255, 255, 255, 0.28);">
                 <i data-lucide="notebook-pen" class="w-4 h-4"></i>
                 <span>Ödev (15 Soru)</span>
               </button>
-              <button id="quick-exam-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-200 text-slate-900 font-bold text-xs sm:text-sm shadow-sm hover:bg-sky-100 transition hover-lift">
+              <button id="quick-exam-btn" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[14px] bg-white text-[#0058c7] text-xs sm:text-sm font-semibold shadow-sm transition hover:bg-white/95 active:scale-[0.97]">
                 <i data-lucide="award" class="w-4 h-4"></i>
                 <span>Ünite Sınavı (40 Soru)</span>
               </button>
@@ -193,17 +714,17 @@
           </div>
         </div>
 
-        <!-- Navigation Tabs -->
-        <div class="glass-card rounded-xl border border-sky-200/80 p-1.5 flex flex-wrap gap-1 shadow-sm">
-          <button data-tab="grammar" class="tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition">
+        <!-- Apple Segmented Control Navigation -->
+        <div class="apple-segmented" role="tablist" aria-label="Çalışma sekmeleri">
+          <button data-tab="grammar" role="tab" class="tab-btn apple-seg-btn">
             <i data-lucide="book-open-check" class="w-4 h-4"></i>
             <span>Gramer & Alıştırma</span>
           </button>
-          <button data-tab="vocab" class="tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition">
+          <button data-tab="vocab" role="tab" class="tab-btn apple-seg-btn">
             <i data-lucide="layers" class="w-4 h-4"></i>
             <span id="vocab-tab-label">25 Kelime & Yazma</span>
           </button>
-          <button data-tab="quiz-hub" class="tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition">
+          <button data-tab="quiz-hub" role="tab" class="tab-btn apple-seg-btn">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span>Ödev & 40 Soruluk Sınav</span>
           </button>
@@ -216,53 +737,53 @@
 
     <!-- Dedicated Exam / Homework Screen -->
     <div id="quiz-screen" class="hidden max-w-3xl mx-auto animate-pop">
-      <div class="glass-card rounded-2xl border border-sky-200 shadow-xl overflow-hidden">
-        <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-20">
-          <button id="btn-exit-quiz" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200 hover:text-white transition">
+      <div class="apple-card overflow-hidden">
+        <div class="px-6 py-4 flex items-center justify-between sticky top-0 z-20 text-white" style="background: linear-gradient(135deg, #1c1c1e 0%, #0f294a 100%);">
+          <button id="btn-exit-quiz" class="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white hover:bg-white/10 transition">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Üniteye Dön</span>
           </button>
           <div class="text-center">
-            <div id="quiz-header-title" class="text-sm font-bold"></div>
-            <div id="quiz-header-sub" class="text-[11px] text-sky-300"></div>
+            <div id="quiz-header-title" class="text-sm font-bold tracking-[-0.01em]"></div>
+            <div id="quiz-header-sub" class="text-[11px] text-white/75"></div>
           </div>
-          <div class="text-xs font-bold bg-sky-500/30 border border-sky-400/40 px-2.5 py-1 rounded-full" id="quiz-counter">1 / 40</div>
+          <div class="text-xs font-bold px-3 py-1 rounded-full tabular-nums" style="background: rgba(255, 255, 255, 0.16); border: 0.5px solid rgba(255, 255, 255, 0.25);" id="quiz-counter">1 / 40</div>
         </div>
-        <div class="h-1.5 bg-sky-100 w-full">
-          <div id="quiz-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+        <div class="h-1.5 w-full" style="background: var(--fill-2);">
+          <div id="quiz-progress-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent-fill);"></div>
         </div>
         <div id="quiz-body" class="p-5 sm:p-7"></div>
       </div>
     </div>
   </main>
 
-  <!-- Irregular Verbs Modal -->
-  <div id="irregular-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
-      <div class="px-6 py-4 border-b border-sky-100 flex items-center justify-between bg-sky-50/70">
+  <!-- Irregular Verbs Sheet Modal -->
+  <div id="irregular-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+    <div class="apple-sheet max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-pop">
+      <div class="px-6 py-4 flex items-center justify-between" style="border-bottom: 0.5px solid var(--separator);">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Düzensiz Fiiller (Irregular Verbs)</h3>
-          <p class="text-xs text-slate-500">A2 müfredatındaki temel fiillerin V1 • V2 • V3 halleri</p>
+          <h3 class="text-lg font-bold tracking-[-0.015em]" style="color: var(--label);">Düzensiz Fiiller (Irregular Verbs)</h3>
+          <p class="text-xs mt-0.5" style="color: var(--label-2);">Temel fiillerin V1 • V2 • V3 halleri ve sesli telaffuzu</p>
         </div>
-        <button id="close-irregular" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button id="close-irregular" class="w-9 h-9 rounded-full flex items-center justify-center transition" style="background: var(--fill-2); color: var(--label);" aria-label="Düzensiz fiiller penceresini kapat">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-4 border-b border-slate-100 bg-white">
-        <input id="irregular-search" type="text" placeholder="Fiil ara (ör. go, went, yaz, git)..." class="w-full px-3.5 py-2 rounded-xl border border-sky-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <div class="p-4" style="border-bottom: 0.5px solid var(--separator);">
+        <input id="irregular-search" type="text" placeholder="Fiil ara (ör. go, went, yaz, git)..." class="w-full min-h-[44px] px-4 py-2 rounded-[14px] text-sm focus:outline-none" style="background: var(--fill-2); color: var(--label); border: 0.5px solid transparent;" />
       </div>
       <div class="overflow-y-auto p-4">
         <table class="w-full text-left text-sm">
-          <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+          <thead class="text-xs uppercase" style="color: var(--label-2); border-bottom: 0.5px solid var(--separator);">
             <tr>
-              <th class="py-2 px-3">Base (V1)</th>
-              <th class="py-2 px-3">Past Simple (V2)</th>
-              <th class="py-2 px-3">Past Participle (V3)</th>
-              <th class="py-2 px-3">Türkçe</th>
-              <th class="py-2 px-3 text-right">Dinle</th>
+              <th class="py-2.5 px-3 font-semibold">Base (V1)</th>
+              <th class="py-2.5 px-3 font-semibold">Past Simple (V2)</th>
+              <th class="py-2.5 px-3 font-semibold">Past Participle (V3)</th>
+              <th class="py-2.5 px-3 font-semibold">Türkçe</th>
+              <th class="py-2.5 px-3 text-right font-semibold">Dinle</th>
             </tr>
           </thead>
-          <tbody id="irregular-tbody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="irregular-tbody" class="divide-y" style="border-color: var(--separator);"></tbody>
         </table>
       </div>
     </div>
@@ -317,6 +838,15 @@
           } else if (name === 'wrong') {
             tone(329.63, 0.10, 'triangle', 0.055, 0);
             tone(261.63, 0.15, 'triangle', 0.055, 0.09);
+          } else if (name === 'typingWrong') {
+            tone(310, 0.075, 'sawtooth', 0.04, 0, 250);
+            tone(235, 0.11, 'triangle', 0.055, 0.075, 195);
+          } else if (name === 'wordSuccess') {
+            tone(523.25, 0.085, 'sine', 0.065, 0);
+            tone(659.25, 0.085, 'sine', 0.065, 0.065);
+            tone(783.99, 0.095, 'sine', 0.07, 0.13);
+            tone(1046.50, 0.18, 'sine', 0.08, 0.20);
+            tone(1318.51, 0.22, 'triangle', 0.045, 0.24);
           } else if (name === 'win') {
             tone(523.25, 0.09, 'sine', 0.06, 0);
             tone(659.25, 0.09, 'sine', 0.06, 0.08);
@@ -909,7 +1439,11 @@
         hintIndices: computeHintIndices(words[0].word, firstCount),
         mistakes: 0,
         newlyMastered: [],
-        shake: false
+        shake: false,
+        wrongChar: '',
+        celebrating: false,
+        celebrateTimer: null,
+        wrongTimer: null
       };
       advanceAutoChars();
     }
@@ -934,7 +1468,7 @@
 
     function handleVocabTypingChar(ch) {
       const vt = state.vocabTyping;
-      if (!vt || vt.phase === 'done') return;
+      if (!vt || vt.phase === 'done' || vt.celebrating) return;
       if (!ch || ch.length !== 1 || /[^a-zA-Z0-9]/.test(ch)) return;
 
       const target = getCurrentTypingTarget();
@@ -945,6 +1479,8 @@
         SoundFX.play('type');
         vt.typedPos++;
         vt.shake = false;
+        vt.wrongChar = '';
+        if (vt.wrongTimer) { clearTimeout(vt.wrongTimer); vt.wrongTimer = null; }
         advanceAutoChars();
 
         if (vt.typedPos >= target.length) {
@@ -963,32 +1499,54 @@
             addXP(8);
           }
           saveState();
-          SoundFX.play('correct');
+          vt.celebrating = true;
+          SoundFX.play('wordSuccess');
+          renderTabContent();
 
-          vt.index++;
-          if (vt.index >= vt.words.length) {
-            vt.phase = 'done';
-            SoundFX.play('win');
-            if (window.confetti) {
-              try { confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } }); } catch (e) {}
+          const currentUnitId = vt.unitId;
+          vt.celebrateTimer = setTimeout(() => {
+            if (!state.vocabTyping || state.vocabTyping !== vt || state.vocabTyping.unitId !== currentUnitId) return;
+            vt.celebrating = false;
+            vt.celebrateTimer = null;
+            vt.index++;
+            if (vt.index >= vt.words.length) {
+              vt.phase = 'done';
+              SoundFX.play('win');
+              if (window.confetti) {
+                try { confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } }); } catch (e) {}
+              }
+            } else {
+              const nextItem = vt.words[vt.index];
+              const nextKey = wordKey(vt.unitId, nextItem.word);
+              const nextWordCount = state.vocabTypingCounts[nextKey] || 0;
+              vt.phase = 'word';
+              vt.typedPos = 0;
+              vt.hintIndices = computeHintIndices(nextItem.word, nextWordCount);
+              advanceAutoChars();
+              setTimeout(() => speak(nextItem.word), 160);
             }
-          } else {
-            const nextItem = vt.words[vt.index];
-            const nextKey = `${vt.unitId}-${nextItem.word}`;
-            const nextWordCount = state.vocabTypingCounts[nextKey] || 0;
-            vt.phase = 'word';
-            vt.typedPos = 0;
-            vt.hintIndices = computeHintIndices(nextItem.word, nextWordCount);
-            advanceAutoChars();
-            setTimeout(() => speak(nextItem.word), 180);
-          }
+            renderTabContent();
+            const inp = document.getElementById('vt-mobile-input');
+            if (inp) inp.focus();
+          }, 760);
+          return;
         }
         renderTabContent();
       } else {
         vt.mistakes++;
         vt.shake = true;
-        SoundFX.play('wrong');
+        vt.wrongChar = ch.toUpperCase();
+        SoundFX.play('typingWrong');
+        if (vt.wrongTimer) clearTimeout(vt.wrongTimer);
         renderTabContent();
+        vt.wrongTimer = setTimeout(() => {
+          if (state.vocabTyping === vt && vt.shake) {
+            vt.shake = false;
+            vt.wrongChar = '';
+            vt.wrongTimer = null;
+            renderTabContent();
+          }
+        }, 520);
       }
     }
 
@@ -1094,14 +1652,15 @@
         const lv = btn.dataset.level;
         const isActive = lv === state.currentLevel;
         const isReady = ACTIVE_LEVELS.includes(lv);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         if (isActive) {
-          btn.className = 'level-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm';
-          btn.textContent = `${lv} (Aktif)`;
+          btn.className = 'level-btn apple-level-pill is-active';
+          btn.textContent = lv;
         } else if (isReady) {
-          btn.className = 'level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100/80 text-sky-800 hover:bg-sky-200 transition';
+          btn.className = 'level-btn apple-level-pill';
           btn.textContent = lv;
         } else {
-          btn.className = 'level-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-400 hover:bg-slate-200 transition';
+          btn.className = 'level-btn apple-level-pill is-locked';
           btn.textContent = lv;
         }
       });
@@ -1112,7 +1671,7 @@
       const units = getUnits();
       const totalWords = units.reduce((acc, u) => acc + u.vocab.length, 0);
       const hSub = document.getElementById('header-curriculum-sub');
-      if (hSub) hSub.textContent = `Pastel Mavi ${state.currentLevel} Müfredatı • ${units.length} Ünite • ${totalWords} Kelime`;
+      if (hSub) hSub.textContent = `${state.currentLevel} Müfredatı • ${units.length} Ünite • ${totalWords} Kelime`;
       const sTitle = document.getElementById('sidebar-level-title');
       if (sTitle) sTitle.textContent = `${state.currentLevel} Üniteleri (1–${units.length})`;
 
@@ -1126,18 +1685,17 @@
         if (best >= 90) passedCount++;
 
         return `
-          <button data-unit="${u.id}" class="unit-nav-btn w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition ${
-            !unlocked ? 'opacity-55 bg-sky-50/50 text-slate-400 cursor-not-allowed' :
-            isActive ? 'bg-blue-600 text-white shadow-sm' : 'hover:bg-sky-50 text-slate-700'
+          <button data-unit="${u.id}" ${isActive ? 'aria-current="page"' : ''} class="unit-nav-btn apple-unit-row ${
+            !unlocked ? 'is-locked' : isActive ? 'is-active' : ''
           }">
-            <span class="text-lg leading-none">${unlocked ? u.icon : '🔒'}</span>
+            <span class="text-lg leading-none shrink-0">${unlocked ? u.icon : '🔒'}</span>
             <div class="flex-1 min-w-0">
-              <div class="text-xs font-bold truncate">Unit ${u.id}: ${u.title}</div>
-              <div class="text-[11px] ${isActive ? 'text-sky-100' : 'text-slate-400'} truncate">
+              <div class="text-[13px] font-semibold truncate leading-snug">Unit ${u.id}: ${u.title}</div>
+              <div class="text-[11px] truncate tabular-nums" style="color: ${isActive ? 'rgba(255,255,255,0.84)' : 'var(--label-2)'};">
                 ${!unlocked ? 'Önceki sınavda 90+ gerekir' : best !== undefined ? `En İyi: ${best}/100` : `${u.grammar.length} Gramer • ${u.vocab.length} Kelime`}
               </div>
             </div>
-            ${best >= 90 ? `<i data-lucide="check-circle-2" class="w-4 h-4 ${isActive ? 'text-emerald-300' : 'text-emerald-500'} shrink-0"></i>` : ''}
+            ${best >= 90 ? `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" style="color: ${isActive ? '#a7f3d0' : 'var(--green)'};"></i>` : ''}
           </button>
         `;
       }).join('');
@@ -1148,9 +1706,7 @@
       const sBtn = document.getElementById('btn-sound-toggle');
       const sLbl = document.getElementById('sound-toggle-label');
       if (sBtn && sLbl) {
-        sBtn.className = state.soundEnabled
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition'
-          : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 transition';
+        sBtn.className = state.soundEnabled ? 'apple-pill' : 'apple-pill apple-pill-muted';
         sLbl.textContent = state.soundEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
       }
 
@@ -1158,18 +1714,14 @@
       const spLbl = document.getElementById('speech-mode-label');
       if (spBtn && spLbl) {
         const isFluent = state.speechMode !== 'slow';
-        spBtn.className = isFluent
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition'
-          : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition';
+        spBtn.className = 'apple-pill';
         spLbl.textContent = isFluent ? 'Konuşma: Akıcı' : 'Konuşma: Yavaş & Net';
       }
 
       const tBtn = document.getElementById('btn-teacher-mode');
       const tLbl = document.getElementById('teacher-mode-label');
-      tBtn.className = state.teacherMode
-        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white border border-blue-600 transition'
-        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition';
-      tLbl.textContent = state.teacherMode ? 'Öğretmen Modu: Açık' : 'Öğretmen Modu: Kapalı';
+      tBtn.className = state.teacherMode ? 'apple-pill apple-pill-active' : 'apple-pill';
+      tLbl.textContent = state.teacherMode ? 'Öğretmen: Açık' : 'Öğretmen: Kapalı';
 
       list.querySelectorAll('.unit-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1207,9 +1759,8 @@
     function renderTabs() {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.currentTab;
-        btn.className = `tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition ${
-          active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-sky-50'
-        }`;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = `tab-btn apple-seg-btn ${active ? 'is-active' : ''}`;
       });
     }
 
@@ -1257,11 +1808,17 @@
         if (ch === ' ') {
           slotsHTML += `<span class="w-3 inline-block"></span>`;
         } else if (/[^a-zA-Z0-9]/.test(ch)) {
-          slotsHTML += `<span class="text-lg sm:text-xl font-bold text-slate-400 mx-0.5">${ch}</span>`;
+          slotsHTML += `<span class="text-lg sm:text-xl font-bold ${vt.celebrating ? 'text-emerald-600' : 'text-slate-400'} mx-0.5">${ch}</span>`;
+        } else if (vt.celebrating) {
+          slotsHTML += `<span style="animation-delay: ${i * 45}ms" class="animate-letter-bounce inline-flex items-center justify-center min-w-[26px] sm:min-w-[30px] h-10 px-1.5 rounded-lg border-b-2 border-emerald-600 bg-emerald-500 text-white shadow-sm text-lg sm:text-xl font-extrabold">${ch}</span>`;
         } else if (i < vt.typedPos) {
-          slotsHTML += `<span class="inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-9 px-1.5 border-b-2 ${isHint ? 'border-blue-400 text-blue-600 bg-sky-50 rounded-t' : 'border-emerald-500 text-slate-900'} text-lg sm:text-xl font-extrabold">${ch}</span>`;
+          slotsHTML += `<span class="inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-9 px-1.5 border-b-2 ${isHint ? 'border-blue-400 text-blue-600 bg-sky-50 rounded-t' : 'border-emerald-500 text-emerald-700 bg-emerald-50/70 rounded-t'} text-lg sm:text-xl font-extrabold">${ch}</span>`;
         } else if (i === vt.typedPos) {
-          slotsHTML += `<span class="inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-9 px-1.5 border-b-2 border-blue-600 bg-sky-100/80 rounded-t text-lg sm:text-xl font-extrabold text-blue-600 animate-pulse">_</span>`;
+          if (vt.shake) {
+            slotsHTML += `<span class="animate-letter-wrong inline-flex items-center justify-center min-w-[26px] sm:min-w-[30px] h-9 px-1.5 border-b-2 border-rose-500 bg-rose-100 rounded-t text-lg sm:text-xl font-extrabold text-rose-600">${vt.wrongChar || '!'}</span>`;
+          } else {
+            slotsHTML += `<span class="inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-9 px-1.5 border-b-2 border-blue-600 bg-sky-100/80 rounded-t text-lg sm:text-xl font-extrabold text-blue-600 animate-pulse">_</span>`;
+          }
         } else if (isHint) {
           slotsHTML += `<span class="inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-9 px-1.5 border-b-2 border-blue-400 bg-sky-50 rounded-t text-lg sm:text-xl font-extrabold text-blue-600">${ch}</span>`;
         } else {
@@ -1269,8 +1826,12 @@
         }
       }
 
+      const boxAnimClass = vt.celebrating
+        ? 'animate-word-success-card'
+        : (vt.shake ? 'animate-box-wrong' : '');
+
       return `
-        <div id="vocab-typing-box" class="glass-card rounded-2xl border border-sky-200 p-6 sm:p-8 shadow-sm text-center relative overflow-hidden ${vt.shake ? 'animate-shake' : ''}">
+        <div id="vocab-typing-box" class="glass-card rounded-2xl border border-sky-200 p-6 sm:p-8 shadow-sm text-center relative overflow-hidden transition-colors duration-200 ${boxAnimClass}">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isNoHintStage ? 'bg-indigo-100 text-indigo-800' : 'bg-sky-100 text-blue-800'}">
               ${isNoHintStage ? '🔥 3. Aşama: Harfsiz Yaz (Otomatik Ezberlenir)' : `✍️ Aşama ${wordCount + 1}/3: İpucu Harfler Açık`}
@@ -1283,7 +1844,15 @@
           <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border mb-1.5 ${posBadgeClass(item.pos)}">${item.pos}</div>
           <div class="text-base sm:text-lg font-extrabold text-slate-800 mb-4">${item.tr}</div>
 
-          <div class="flex flex-wrap items-center justify-center gap-1.5 my-4 px-3 py-3 rounded-xl bg-white/80 border border-sky-100 min-h-[64px]">
+          <div class="min-h-[24px] mb-1 flex items-center justify-center">
+            ${vt.celebrating
+              ? `<span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-sm animate-pop">✓ Harika! Doğru yazdın!</span>`
+              : (vt.shake
+                ? `<span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300 animate-pop">⚠️ Yanlış harf, tekrar dene!</span>`
+                : '')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-1.5 my-3 px-3 py-3.5 rounded-xl border min-h-[68px] transition-colors ${vt.celebrating ? 'bg-emerald-50/90 border-emerald-300' : (vt.shake ? 'bg-rose-50/70 border-rose-300' : 'bg-white/80 border-sky-100')}">
             ${slotsHTML}
           </div>
 
@@ -1650,7 +2219,7 @@
                 </p>
                 ${hwDone ? `<div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Son Ödev: ${hwDone.score} / ${hwDone.total}</div>` : ''}
               </div>
-              <button id="hub-start-homework" class="mt-6 w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 transition shadow-sm">
+              <button id="hub-start-homework" class="mt-6 w-full apple-btn-tinted !min-h-[46px] !text-sm !font-semibold">
                 Ödeve Başla (15 Soru)
               </button>
             </div>
@@ -1667,7 +2236,7 @@
                 </p>
                 ${bestExam !== undefined ? `<div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${bestExam >= 90 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} text-xs font-bold">En İyi Not: ${bestExam} / 100</div>` : ''}
               </div>
-              <button id="hub-start-exam" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-sm hover:opacity-95 transition shadow-sm">
+              <button id="hub-start-exam" class="mt-6 w-full apple-btn-primary !min-h-[46px] !text-sm">
                 Ünite Sınavını Başlat (40 Soru)
               </button>
             </div>
@@ -2466,7 +3035,7 @@
       const f = filter.trim().toLowerCase();
       const rows = IRREGULAR_VERBS.filter(v => !f || v.some(col => col.toLowerCase().includes(f)));
       document.getElementById('irregular-tbody').innerHTML = rows.map(v => `
-        <tr class="hover:bg-sky-50">
+        <tr class="transition" style="border-color: var(--separator);" onmouseover="this.style.background='var(--fill-2)'" onmouseout="this.style.background='transparent'">
           <td class="py-2 px-3 font-bold text-slate-900">${v[0]}</td>
           <td class="py-2 px-3 font-semibold text-blue-700">${v[1]}</td>
           <td class="py-2 px-3 font-semibold text-sky-700">${v[2]}</td>
